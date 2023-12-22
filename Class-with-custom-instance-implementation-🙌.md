@@ -1,20 +1,27 @@
 ```ts
-//Implementation
-class Implementation {
-    hi() {
-      return "HI";
+export interface Interface {
+    doSomething(): string;
+}
+
+export class InterfaceImplementation implements Interface {
+    doSomething(): string {
+        return "HI";
     }
 }
 
-//Register
+export class ClassWithInterfaceDependency {
+    constructor(private readonly dependency: Interface) {}
+    doSomething(): string {
+        return this.dependency.doSomething();
+    }
+}
+
 Container.register([
-  register("test").withImplementation(new Implementation()).build(),
+    register("Interface").withImplementation(InterfaceImplementation).build(),
+    register(ClassWithInterfaceDependency).withDependency("Interface").build(),
 ]);
 
-Container.register(dependencies);
+const resolved = Container.resolve(ClassWithInterfaceDependency);
 
-//Resolve
-const resolved = Container.resolve<Implementation>("test");
-
-expect(resolved.hi()).toBe("HI");
+expect(resolved.doSomething()).toBe("HI");
 ```
